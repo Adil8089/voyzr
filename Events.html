@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voyzr — Events & Recommended Places</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --bg-card: #ffffff;
+      --text: #1d2130;
+      --text-muted: #666;
+      --primary: #008c8c;
+      --primary-light: #00b3b3;
+      --accent: #ff9800;
+      --border: #e0e4f0;
+    }
+    [data-theme="dark"] {
+      --bg: #111827;
+      --bg-card: #1f2937;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --primary: #22c55e;
+      --primary-light: #4ade80;
+      --accent: #f97316;
+      --border: #374151;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 26px;
+      text-decoration: none;
+    }
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .search-form input[type="search"] {
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.5rem 0 0 0.5rem;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: var(--bg);
+      color: var(--text);
+      border-right: none;
+    }
+    .search-form button {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.45rem 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+    .search-form button:hover {
+      background: var(--primary-light);
+    }
+    .auth-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .auth-buttons button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.45rem 1rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .auth-buttons .login-btn {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+    .auth-buttons .login-btn:hover {
+      background: #d1d5db;
+    }
+    .auth-buttons .signup-btn {
+      background: var(--primary);
+      color: #fff;
+    }
+    .auth-buttons .signup-btn:hover {
+      background: var(--primary-light);
+    }
+    .lang-select {
+      padding: 0.4rem 0.5rem;
+      font-size: 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      background: var(--bg-card);
+      padding: 0.5rem 0;
+      margin-top: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    .hero {
+      padding: 2rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    /* Tabs navigation */
+    .tabs {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    .tab-button {
+      flex: 1;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      transition: all 0.3s;
+    }
+    .tab-button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-content {
+      display: none;
+      padding: 0;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .tab-section {
+      background: var(--bg-card);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 1rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.15);
+    }
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .card-body {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-body h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+    .card-body .meta {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .card-body p {
+      flex: 1;
+      margin: 0 0 1rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .card-body button {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      background: var(--primary);
+      color: white;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.3s;
+      align-self: flex-start;
+    }
+    .card-body button:hover {
+      background: var(--primary-light);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: end;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: var(--bg);
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+    }
+    .filters select {
+      padding: 0.75rem;
+      font-size: 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      flex: 1;
+      min-width: 150px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    @media (max-width: 768px) {
+      .topbar {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .hero h1 {
+        font-size: 1.8rem;
+      }
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      .filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="test2.html" class="logo">Voyzr</a>
+
+    <form class="search-form" onsubmit="return false;">
+      <input type="search" id="searchInput" placeholder="Search events & places...">
+      <button type="button">Search</button>
+    </form>
+
+    <div class="auth-buttons">
+      <button class="login-btn">Log In</button>
+      <button class="signup-btn">Sign Up</button>
+    </div>
+
+    <select class="lang-select" name="language">
+      <option value="en">EN</option>
+      <option value="hi">HI</option>
+      <option value="ml">ML</option>
+    </select>
+  </div>
+
+  <nav class="nav">
+    <a href="test2.html" class="nav-link">Home</a>
+    <a href="chatmsg.html" class="nav-link">Chatbot</a>
+    <a href="Events.html" class="nav-link active">Events</a>
+    <a href="gps.html" class="nav-link">GPS</a>
+    <a href="Wallet.html" class="nav-link">Wallet</a>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <h1>Discover Events & Places</h1>
+      <p>Find trending events, concerts, meetups and top recommended destinations near you</p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-button active" data-tab="eventsTab">Events</button>
+      <button class="tab-button" data-tab="placesTab">Recommended Places</button>
+    </div>
+
+    <!-- Events Tab Content -->
+    <div id="eventsTab" class="tab-content active">
+      <div class="tab-section">
+        <h2 style="margin-bottom: 1rem;">Popular Events Right Now</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Discover trending events around you — concerts, shows, meetups & more.</p>
+        <div class="cards" id="eventsContainer">
+          <!-- Event cards will be injected here by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Places Tab Content -->
+    <div id="placesTab" class="tab-content">
+      <div class="tab-section">
+        <h2 style="margin-bottom: 1rem;">Recommended Places</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Browse top places — filter by state, district or sort by popularity & new arrivals.</p>
+
+        <div class="filters">
+          <select id="filterState">
+            <option value="">All States</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Maharashtra">Maharashtra</option>
+          </select>
+
+          <select id="filterDistrict">
+            <option value="">All Districts</option>
+            <option value="Ernakulam">Ernakulam</option>
+            <option value="Idukki">Idukki</option>
+            <option value="Chennai">Chennai</option>
+          </select>
+
+          <select id="sortPlaces">
+            <option value="popularity">Sort by: Popularity</option>
+            <option value="new">Sort by: New</option>
+          </select>
+        </div>
+
+        <div class="cards" id="placesContainer">
+          <!-- Place cards will be injected here by JS -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Tab switching logic
+    const tabs = document.querySelectorAll('.tab-button');
+    const contents = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        contents.forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.getAttribute('data-tab')).classList.add('active');
+      });
+    });
+
+    // Mock data for events
+    const events = [
+      {
+        id: 1,
+        title: "Live Jazz Night — City Square",
+        datetime: "Sat, Dec 20 · 8:00 PM",
+        location: "City Square Amphitheatre",
+        img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4",
+        summary: "Groove under the stars with top local bands.",
+        badge: "Trending"
+      },
+      {
+        id: 2,
+        title: "Food Festival 2025",
+        datetime: "Sun, Jan 5 · 4:00 PM",
+        location: "Greenfield Grounds",
+        img: "https://images.unsplash.com/photo-1543349684-9b3a9c8a1657",
+        summary: "Taste delicacies from 15+ food vendors & enjoy live music.",
+        badge: ""
+      },
+      {
+        id: 3,
+        title: "Art & Craft Fair",
+        datetime: "Fri, Dec 25 · 10:00 AM",
+        location: "Downtown Exhibition Center",
+        img: "https://images.unsplash.com/photo-1501426026826-31c667bdf23d",
+        summary: "Explore handmade arts, crafts and meet local artists.",
+        badge: "Just Added"
+      }
+    ];
+
+    // Mock data for places
+    const places = [
+      {
+        id: 1,
+        name: "Sea View Beach",
+        state: "Kerala",
+        district: "Ernakulam",
+        img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+        summary: "Scenic oceanfront spot perfect for sunrise views.",
+        popularity: 95,
+        added: "2025-11-20"
+      },
+      {
+        id: 2,
+        name: "Hilltop Café",
+        state: "Tamil Nadu",
+        district: "Chennai",
+        img: "https://images.unsplash.com/photo-1522772127799-2a7c2cbf0e70",
+        summary: "Cozy café with panoramic city views.",
+        popularity: 80,
+        added: "2025-12-01"
+      },
+      {
+        id: 3,
+        name: "Heritage Museum",
+        state: "Maharashtra",
+        district: "Mumbai",
+        img: "https://images.unsplash.com/photo-1526272127799-2a7c2cbf0e70",
+        summary: "Step back in time — explore art, history & culture.",
+        popularity: 88,
+        added: "2025-10-15"
+      }
+    ];
+
+    // Utility to render cards
+    function renderEvents(list) {
+      const container = document.getElementById('eventsContainer');
+      container.innerHTML = '';
+      list.forEach(ev => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${ev.img}" alt="${ev.title}">
+          <div class="card-body">
+            <h3>${ev.title}${ev.badge ? `<span class="badge">${ev.badge}</span>` : ''}</h3>
+            <div class="meta">${ev.datetime} | ${ev.location}</div>
+            <p>${ev.summary}</p>
+            <button onclick="alert('Clicked on event: ${ev.title}')">Learn More</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderPlaces(list) {
+      const container = document.getElementById('placesContainer');
+      container.innerHTML = '';
+      list.forEach(pl => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${pl.img}" alt="${pl.name}">
+          <div class="card-body">
+            <h3>${pl.name}</h3>
+            <div class="meta">${pl.state}, ${pl.district}</div>
+            <p>${pl.summary}</p>
+            <button onclick="alert('Clicked on place: ${pl.name}')">View Details</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Initial render
+    renderEvents(events);
+    renderPlaces(places);
+
+    // Filter logic for places
+    document.getElementById('filterState').addEventListener('change', applyFilters);
+    document.getElementById('filterDistrict').addEventListener('change', applyFilters);
+    document.getElementById('sortPlaces').addEventListener('change', applyFilters);
+
+    function applyFilters() {
+      let filtered = [...places];
+      const state = document.getElementById('filterState').value;
+      const district = document.getElementById('filterDistrict').value;
+      const sortBy = document.getElementById('sortPlaces').value;
+
+      if (state) {
+        filtered = filtered.filter(p => p.state === state);
+      }
+      if (district) {
+        filtered = filtered.filter(p => p.district === district);
+      }
+      if (sortBy === 'popularity') {
+        filtered.sort((a, b) => b.popularity - a.popularity);
+      } else if (sortBy === 'new') {
+        filtered.sort((a, b) => new Date(b.added) - new Date(a.added));
+      }
+
+      renderPlaces(filtered);
+    }
+  </script>
+</body>
+</html>

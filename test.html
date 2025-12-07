@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voyzr - Home</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background-color: #ffffff;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: #c12b2b;
+      padding: 15px 30px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .navbar .logo {
+      font-size: 26px;
+      font-weight: 600;
+      color: white;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      margin-left: 20px;
+    }
+    .search-form input[type="search"] {
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px 0 0 4px;
+      font-size: 14px;
+    }
+    .search-form button {
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-left: none;
+      background-color: white;
+      color: #333;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+    }
+    .search-form button:hover {
+      background-color: #eee;
+    }
+
+    .auth-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: 20px;
+    }
+
+    .auth-buttons button {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .auth-buttons .login-btn {
+      background-color: white;
+      color: #c12b2b;
+    }
+    .auth-buttons .signup-btn {
+      background-color: white;
+      color: #c12b2b;
+    }
+    .auth-buttons button:hover {
+      background-color: #f0f0f0;
+    }
+
+    .lang-select {
+      margin-left: 20px;
+      padding: 6px;
+      font-size: 14px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+
+    /* Rest of page styles unchanged... */
+    .banner {
+      background: url('https://images.unsplash.com/photo-1524985069026-dd778a71c7b4') center/cover no-repeat;
+      height: 350px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-shadow: 2px 2px 10px black;
+    }
+    .banner h2 { font-size: 40px; }
+
+    .section-title {
+      margin: 30px 20px 10px;
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .movie-container {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding: 0 20px 20px;
+      flex-wrap: wrap;
+    }
+    .movie-card {
+      min-width: 200px;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: 0.3s ease;
+    }
+    .movie-card:hover { transform: scale(1.05); }
+    .movie-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+    .movie-info {
+      padding: 15px;
+      text-align: center;
+    }
+    .movie-info h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+    button.book-btn {
+      margin-top: 10px;
+      padding: 8px 15px;
+      background: #c12b2b;
+      border: none;
+      color: white;
+      font-size: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button.book-btn:hover {
+      background: #a32323;
+    }
+    .footer {
+      background: #222;
+      color: #ddd;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <a href="#" class="logo">Voyzr</a>
+
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">Chatbot</a>
+      <a href="#">Events</a>
+      <a href="#">GPS</a>
+      <a href="#">Wallet</a>
+    </div>
+
+    <form class="search-form" onsubmit="return false;">
+      <input type="search" id="searchInput" placeholder="Search..." />
+      <button type="button" onclick="filterCards()">Search</button>
+    </form>
+
+    <div class="auth-buttons">
+      <button class="login-btn">Log In</button>
+      <button class="signup-btn">Sign Up</button>
+    </div>
+
+    <select class="lang-select" name="language">
+      <option value="en" selected>EN</option>
+      <option value="hi">HI</option>
+      <option value="ml">ML</option>
+      <!-- add more languages as needed -->
+    </select>
+  </div>
+
+  <!-- Banner -->
+  <div class="banner">
+    <h2>Popular Events Now</h2>
+  </div>
+
+  <div class="section-title">Recommended places</div>
+  <div class="movie-container" id="cardContainer">
+    <div class="movie-card">
+      <img src="https://images.unsplash.com/photo-1517602302552-471fe67acf66" alt="Place 1" />
+      <div class="movie-info">
+        <h3>Action Blast</h3>
+        <button class="book-btn" onclick="bookNow('Action Blast')">Book Now</button>
+      </div>
+    </div>
+
+    <div class="movie-card">
+      <img src="https://images.unsplash.com/photo-1518674660708-5f742f05a83d" alt="Place 2" />
+      <div class="movie-info">
+        <h3>Love Story</h3>
+        <button class="book-btn" onclick="bookNow('Love Story')">Book Now</button>
+      </div>
+    </div>
+
+    <div class="movie-card">
+      <img src="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4" alt="Place 3" />
+      <div class="movie-info">
+        <h3>Galaxy War</h3>
+        <button class="book-btn" onclick="bookNow('Galaxy War')">Book Now</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">© 2025 Voyzr | Created for Learning Purposes</div>
+
+  <script>
+    function bookNow(movie) {
+      alert("Booking started for: " + movie);
+    }
+    function filterCards() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const cards = document.querySelectorAll(".movie-card");
+      cards.forEach(card => {
+        const title = card.querySelector(".movie-info h3").innerText.toLowerCase();
+        card.style.display = title.includes(query) ? "" : "none";
+      });
+    }
+    document.getElementById("searchInput").addEventListener("input", filterCards);
+  </script>
+
+</body>
+</html>

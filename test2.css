@@ -1,0 +1,134 @@
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background-color: #f9f9f9;
+  color: #333;
+}
+
+.navbar {
+  background-color: #ffffff;
+  padding: 12px 30px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar .logo {
+  font-size: 28px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #0099cc; /* ocean blue */
+  letter-spacing: 1px;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+}
+
+.search-form input[type="search"] {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 20px 0 0 20px;
+  font-size: 15px;
+  width: 220px;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.search-form input[type="search"]:focus {
+  border-color: #0099cc;
+}
+
+.search-form button {
+  padding: 8px 16px;
+  border: 1px solid #0099cc;
+  border-left: none;
+  background-color: #0099cc;
+  color: white;
+  border-radius: 0 20px 20px 0;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+
+.search-form button:hover {
+  background-color: #0077aa;
+}
+
+.auth-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.auth-buttons button {
+  padding: 8px 18px;
+  border: 2px solid #0099cc;
+  background-color: transparent;
+  color: #0099cc;
+  border-radius: 25px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.auth-buttons .login-btn:hover,
+.auth-buttons .signup-btn:hover {
+  background-color: #0099cc;
+  color: white;
+}
+
+.lang-select {
+  padding: 6px 12px;
+  font-size: 14px;
+  border-radius: 20px;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  cursor: pointer;
+  outline: none;
+}
+
+.main-nav {
+  background-color: #ffffff;
+  padding: 12px 30px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.main-nav a {
+  margin: 0 20px;
+  color: #555;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  transition: color 0.3s ease;
+}
+
+.main-nav a:hover {
+  color: #0099cc;
+  text-decoration: underline;
+}
+
+.banner {
+  background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1350&q=80') center/cover no-repeat;
+  height: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  text-shadow: 1px 1px 8px rgba(0, 0, 0, 0.7);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.banner h2 {
+  font-size: 48px;
+  font-weight: 800;
+  background: rgba(0, 153, 204, 0.6);
+  padding: 20px 40px;
+  border-radius: 40px;
+  letter-spacing: 2px;
+  user-select: none;
+}

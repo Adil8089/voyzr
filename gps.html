@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voyzr - GPS</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" rel="stylesheet" />
+  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --bg-card: #ffffff;
+      --text: #1d2130;
+      --text-muted: #666;
+      --primary: #008c8c;
+      --primary-light: #00b3b3;
+      --accent: #ff9800;
+      --border: #e0e4f0;
+    }
+    [data-theme="dark"] {
+      --bg: #111827;
+      --bg-card: #1f2937;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --primary: #22c55e;
+      --primary-light: #4ade80;
+      --accent: #f97316;
+      --border: #374151;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 26px;
+      text-decoration: none;
+    }
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .search-form input[type="search"] {
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.5rem 0 0 0.5rem;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: var(--bg);
+      color: var(--text);
+      border-right: none;
+    }
+    .search-form button {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.45rem 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+    .search-form button:hover {
+      background: var(--primary-light);
+    }
+    .auth-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .auth-buttons button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.45rem 1rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .auth-buttons .login-btn {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+    .auth-buttons .login-btn:hover {
+      background: #d1d5db;
+    }
+    .auth-buttons .signup-btn {
+      background: var(--primary);
+      color: #fff;
+    }
+    .auth-buttons .signup-btn:hover {
+      background: var(--primary-light);
+    }
+    .lang-select {
+      padding: 0.4rem 0.5rem;
+      font-size: 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      background: var(--bg-card);
+      padding: 0.5rem 0;
+      margin-top: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .theme-toggle {
+      border: none;
+      background: var(--bg);
+      border-radius: 999px;
+      padding: 0.4rem 0.6rem;
+      cursor: pointer;
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    .hero {
+      padding: 2rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    #map {
+      height: 500px;
+      border-radius: 1rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-muted);
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .primary-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.75rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .primary-btn:hover {
+      background: var(--primary-light);
+    }
+    .weather-card {
+      text-align: center;
+    }
+    .weather-temp {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .friends-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .friend {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      margin-bottom: 0.25rem;
+      background: var(--bg);
+    }
+    .route-info {
+      background: var(--primary);
+      color: white;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      text-align: center;
+    }
+    @media (max-width: 768px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 1.8rem;
+      }
+      .topbar {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="test2.html" class="logo">Voyzr</a>
+
+    <form class="search-form" onsubmit="return false;">
+      <input type="search" id="searchInput" placeholder="Search locations...">
+      <button type="button">Search</button>
+    </form>
+
+    <div class="auth-buttons">
+      <button class="login-btn">Log In</button>
+      <button class="signup-btn">Sign Up</button>
+    </div>
+
+    <select class="lang-select" name="language">
+      <option value="en">EN</option>
+      <option value="hi">HI</option>
+      <option value="ml">ML</option>
+    </select>
+  </div>
+
+  <nav class="nav">
+    <a href="test2.html" class="nav-link">Home</a>
+    <a href="chatmsg.html" class="nav-link">Chatbot</a>
+    <a href="Events.html" class="nav-link">Events</a>
+    <a href="gps.html" class="nav-link active">GPS</a>
+    <a href="Wallet.html" class="nav-link">Wallet</a>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <h1>Travel Together, Smarter</h1>
+      <p>Real-time location tracking, weather updates & optimal routes for group adventures</p>
+    </section>
+
+    <div class="controls-grid">
+      <div>
+        <div id="map"></div>
+        <div class="route-info" id="routeInfo" style="display: none;">
+          <h3>Best Route Found</h3>
+          <div id="routeDetails"></div>
+        </div>
+      </div>
+      
+      <div class="sidebar">
+        <div class="card">
+          <h3>Plan Your Trip</h3>
+          <div class="form-group">
+            <label>Starting Point</label>
+            <input type="text" id="startPoint" placeholder="Enter starting location">
+          </div>
+          <div class="form-group">
+            <label>Destination</label>
+            <input type="text" id="destination" placeholder="Enter destination">
+          </div>
+          <button class="primary-btn" onclick="findRoute()">Find Best Route</button>
+        </div>
+
+        <div class="card weather-card">
+          <h3>Weather</h3>
+          <div id="weatherInfo">
+            <p>Enter a location to see weather</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Friends Online</h3>
+          <div class="friends-list" id="friendsList">
+            <div class="friend">
+              <div style="width: 30px; height: 30px; background: var(--primary); border-radius: 50%;"></div>
+              <span>John - 2km away</span>
+            </div>
+            <div class="friend">
+              <div style="width: 30px; height: 30px; background: var(--accent); border-radius: 50%;"></div>
+              <span>Sarah - 5km away</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let map, userMarker, routeControl;
+    
+    // Initialize map
+    function initMap() {
+      map = L.map('map').setView([28.6139, 77.2090], 10);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      // Add user location marker
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition((position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          
+          if (userMarker) map.removeLayer(userMarker);
+          userMarker = L.marker([lat, lng]).addTo(map)
+            .bindPopup('Your Location')
+            .openPopup();
+          map.setView([lat, lng], 13);
+        });
+      }
+    }
+
+    // Find best route
+    function findRoute() {
+      const start = document.getElementById('startPoint').value || 'Current Location';
+      const dest = document.getElementById('destination').value;
+      
+      if (routeControl) map.removeControl(routeControl);
+      
+      routeControl = L.Routing.control({
+        waypoints: [
+          L.latLng(28.6139, 77.2090), // Default start
+          L.latLng(28.7041, 77.1025)  // Default destination
+        ],
+        routeWhileDragging: true,
+        show: false
+      }).addTo(map);
+
+      document.getElementById('routeInfo').style.display = 'block';
+      document.getElementById('routeDetails').innerHTML = `
+        <p><strong>Distance:</strong> ~25km</p>
+        <p><strong>Time:</strong> ~45 mins</p>
+        <p><strong>Best for:</strong> 4 travelers</p>
+      `;
+    }
+
+    // Toggle theme
+    function toggleTheme() {
+      document.documentElement.dataset.theme = 
+        document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    }
+
+    // Mock weather API
+    document.getElementById('destination').addEventListener('input', (e) => {
+      if (e.target.value) {
+        document.getElementById('weatherInfo').innerHTML = `
+          <div class="weather-temp">24°C</div>
+          <p>Partly Cloudy</p>
+          <p>Good for travel</p>
+        `;
+      }
+    });
+
+    // Initialize
+    window.onload = initMap;
+  </script>
+</body>
+</html>

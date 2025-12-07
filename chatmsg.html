@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voyzr - Travel Together Chat</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --bg-card: #ffffff;
+            --text: #1d2130;
+            --text-muted: #666;
+            --primary: #008c8c;
+            --primary-light: #00b3b3;
+            --accent: #ff9800;
+            --border: #e0e4f0;
+            --success: #22c55e;
+        }
+        [data-theme="dark"] {
+            --bg: #111827;
+            --bg-card: #1f2937;
+            --text: #e5e7eb;
+            --text-muted: #9ca3af;
+            --primary: #22c55e;
+            --primary-light: #4ade80;
+            --accent: #f97316;
+            --border: #374151;
+            --success: #4ade80;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        body { 
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh; 
+            display: flex; 
+        }
+        #sidebar { 
+            width: 30%; 
+            background: var(--bg-card); 
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+        .logo {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.5rem;
+            text-decoration: none;
+        }
+        #rooms { 
+            list-style: none; 
+            padding: 0; 
+            margin: 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+        #rooms li { 
+            padding: 1rem; 
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+        #rooms li:hover {
+            background: var(--bg);
+        }
+        #rooms li.active { 
+            background: var(--primary);
+            color: #fff; 
+        }
+        #create-room { 
+            width: 100%; 
+            padding: 1rem; 
+            background: var(--success); 
+            color: white; 
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        #create-room:hover {
+            background: var(--success-primary);
+        }
+        #chat { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        #messages { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 1.5rem; 
+            background: var(--bg-card);
+        }
+        #input-area { 
+            padding: 1.5rem; 
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            display: flex; 
+            gap: 0.75rem; 
+            align-items: center;
+        }
+        #message-input { 
+            flex: 1; 
+            padding: 0.75rem 1rem; 
+            border: 1px solid var(--border); 
+            border-radius: 2rem; 
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        #message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,140,140,0.1);
+        }
+        #send-btn, #file-btn { 
+            padding: 0.75rem 1.5rem; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 2rem; 
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #send-btn:hover, #file-btn:hover { 
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+        .message { 
+            margin-bottom: 1.25rem;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message img, .message video { 
+            max-width: 250px; 
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .ai-message { 
+            background: var(--primary-light); 
+            padding: 1rem; 
+            border-radius: 1rem; 
+            margin-left: 20%;
+            color: #fff;
+            max-width: 70%;
+        }
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            #sidebar { width: 100%; height: auto; }
+            #sidebar { position: absolute; z-index: 100; height: 100vh; transform: translateX(-100%); }
+            #sidebar.open { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">Voyzr</a>
+        </div>
+        <button id="create-room">+ New Travel Group</button>
+        <ul id="rooms">
+            <li data-room="general" class="active">General Travel Chat</li>
+            <li data-room="europe">Europe Trips</li>
+            <li data-room="asia">Asia Adventures</li>
+        </ul>
+    </div>
+    <div id="chat">
+        <div id="messages"></div>
+        <div id="input-area">
+            <input type="file" id="file-input" accept="image/*,video/*" style="display:none;">
+            <button id="file-btn">📎</button>
+            <input type="text" id="message-input" placeholder="Type a message or ask AI for travel tips...">
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const socket = io('http://localhost:3000');
+        let currentRoom = 'general';
+
+        // Theme toggle (bonus feature)
+        const toggleTheme = () => {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            html.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+        };
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey && e.key === 't') toggleTheme();
+        });
+
+        // Room switching
+        document.querySelectorAll('#rooms li').forEach(li => {
+            li.onclick = () => {
+                document.querySelector('#rooms .active').classList.remove('active');
+                li.classList.add('active');
+                currentRoom = li.dataset.room;
+                socket.emit('joinRoom', currentRoom);
+                document.getElementById('messages').innerHTML = '';
+            };
+        });
+
+        // Send message
+        document.getElementById('send-btn').onclick = sendMessage;
+        document.getElementById('message-input').onkeypress = e => e.key === 'Enter' && sendMessage();
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (text) {
+                socket.emit('chatMessage', { room: currentRoom, text, isAI: false });
+                input.value = '';
+            }
+        }
+
+        // File sharing
+        document.getElementById('file-btn').onclick = () => document.getElementById('file-input').click();
+        document.getElementById('file-input').onchange = e => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = ev => socket.emit('chatFile', { room: currentRoom, data: ev.target.result, name: file.name });
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // Receive messages
+        socket.on('message', data => {
+            const messages = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = data.isAI ? 'message ai-message' : 'message';
+            if (data.file) {
+                if (data.file.startsWith('data:image')) div.innerHTML = `<img src="${data.file}" alt="Shared photo">`;
+                else if (data.file.startsWith('data:video')) div.innerHTML = `<video src="${data.file}" controls></video>`;
+                else div.textContent = `[File: ${data.name}]`;
+            } else {
+                div.textContent = data.text;
+            }
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        });
+
+        // Mock AI Chatbot (expand with real API)
+        document.getElementById('message-input').oninput = e => {
+            if (e.target.value.includes('itinerary') || e.target.value.includes('tips')) {
+                setTimeout(() => {
+                    socket.emit('chatMessage', { room: currentRoom, text: 'AI Tip: For Paris, start with Eiffel Tower, then Louvre. Book via Voyzr groups! 🚀', isAI: true });
+                }, 1000);
+            }
+        };
+
+        // Create room
+        document.getElementById('create-room').onclick = () => {
+            const name = prompt('Group name (e.g., Paris Trip 2026)');
+            if (name) socket.emit('createRoom', name);
+        };
+        socket.on('newRoom', room => {
+            const ul = document.getElementById('rooms');
+            const li = document.createElement('li');
+            li.dataset.room = room;
+            li.textContent = room;
+            li.onclick = () => {
+                document.querySelector('#rooms .active').classList.remove('active');
+                li.classList.add('active');
+                currentRoom = room;
+                socket.emit('joinRoom', currentRoom);
+                document.getElementById('messages').innerHTML = '';
+            };
+            ul.appendChild(li);
+        });
+    </script>
+</body>
+</html>
